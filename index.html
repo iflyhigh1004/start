@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI 유형별 외모 생성기</title>
+    <!-- Tailwind CSS CDN --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font 설정 --><style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f8fc;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-5xl bg-white shadow-2xl rounded-xl p-8 md:p-10 transition-all duration-300">
+        <h1 class="text-3xl font-extrabold text-gray-800 text-center mb-6">MBTI 유형별 외모 생성기 🎨</h1>
+        <p class="text-center text-gray-500 mb-8">당신의 MBTI 유형을 선택하고, 성별과 나이를 입력하여 맞춤형 AI 생성 이미지를 확인해 보세요!</p>
+
+        <!-- 입력 영역 --><!-- 레이아웃을 3단으로 변경 (MBTI, 성별, 나이) --><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <!-- 1. MBTI 선택 --><div>
+                <label for="mbti-select" class="block text-lg font-medium text-gray-700 mb-2">1. MBTI 유형 선택</label>
+                <select id="mbti-select" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-sky-500 focus:border-sky-500 transition duration-150 shadow-sm">
+                    <option value="" disabled selected>-- 유형을 선택하세요 --</option>
+                    <option value="ISTJ">ISTJ - 논리적인 실용주의자</option>
+                    <option value="ISFJ">ISFJ - 용감한 수호자</option>
+                    <option value="INFJ">INFJ - 정의로운 옹호자</option>
+                    <option value="INTJ">INTJ - 용의주도한 전략가</option>
+                    <option value="ISTP">ISTP - 만능 재주꾼</option>
+                    <option value="ISFP">ISFP - 호기심 많은 예술가</option>
+                    <option value="INFP">INFP - 열정적인 중재자</option>
+                    <option value="INTP">INTP - 논리적인 사색가</option>
+                    <option value="ESTP">ESTP - 활동적인 사업가</option>
+                    <option value="ESFP">ESFP - 자유로운 영혼의 연예인</option>
+                    <option value="ENFP">ENFP - 재기발랄한 활동가</option>
+                    <option value="ENTP">ENTP - 뜨거운 논쟁을 즐기는 변론가</option>
+                    <option value="ESTJ">ESTJ - 엄격한 관리자</option>
+                    <option value="ESFJ">ESFJ - 사교적인 외교관</option>
+                    <option value="ENFJ">ENFJ - 정의로운 사회운동가</option>
+                    <option value="ENTJ">ENTJ - 대담한 통솔자</option>
+                </select>
+            </div>
+            
+            <!-- 2. 성별 선택 --><div>
+                <label for="gender-select" class="block text-lg font-medium text-gray-700 mb-2">2. 성별 선택</label>
+                <!-- 외계인 외모 버튼 추가 및 flex space 조정 --><div class="flex space-x-2">
+                    <button id="gender-male" class="flex-1 p-3 border border-gray-300 rounded-lg hover:bg-sky-50 transition duration-150 shadow-sm text-gray-600" data-gender="male">
+                        👨 남자 외모
+                    </button>
+                    <button id="gender-female" class="flex-1 p-3 border border-gray-300 rounded-lg hover:bg-sky-50 transition duration-150 shadow-sm text-gray-600" data-gender="female">
+                        👩 여자 외모
+                    </button>
+                    <button id="gender-alien" class="flex-1 p-3 border border-gray-300 rounded-lg hover:bg-sky-50 transition duration-150 shadow-sm text-gray-600" data-gender="alien">
+                        👽 외계인 외모
+                    </button>
+                </div>
+                <input type="hidden" id="selected-gender" value="">
+            </div>
+
+            <!-- 3. 나이 입력 --><div>
+                <label for="age-input" class="block text-lg font-medium text-gray-700 mb-2">3. 나이 입력 (만 나이)</label>
+                <!-- 나이는 10세부터 60세까지 기본값 25세로 설정 --><input type="number" id="age-input" placeholder="나이 (10~60)" min="10" max="60" value="25" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-sky-500 focus:border-sky-500 transition duration-150 shadow-sm">
+                <p id="age-error" class="text-red-500 text-xs mt-1 hidden">10세에서 60세 사이의 나이를 입력해주세요.</p>
+            </div>
+        </div>
+
+        <!-- 생성 버튼 --><button id="generate-button" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl transition duration-300 ease-in-out shadow-lg shadow-sky-200 disabled:opacity-50" disabled>
+            ✨ 외모 이미지 생성하기
+        </button>
+
+        <!-- 결과 영역 --><div id="result-area" class="mt-10 pt-6 border-t border-gray-200">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4 text-center">생성 결과</h2>
+            
+            <!-- 로딩 및 결과 표시 --><div id="image-container" class="relative w-full h-80 bg-gray-100 rounded-xl overflow-hidden flex items-center justify-center border-4 border-dashed border-gray-300">
+                <p id="placeholder-text" class="text-gray-500 text-center p-4">MBTI 유형, 성별, 나이를 선택한 후 '생성하기' 버튼을 눌러주세요.</p>
+                
+                <!-- 로딩 스피너 --><div id="loading-spinner" class="hidden absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                    <svg class="animate-spin h-10 w-10 text-sky-600" xmlns="http://www.3000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <p class="mt-3 text-sky-600 font-medium">이미지 생성 중... (약 15초 소요)</p>
+                </div>
+
+                <!-- 결과 이미지 --><img id="generated-image" src="" alt="MBTI 유형별 외모 이미지" class="hidden w-full h-full object-cover">
+            </div>
+
+            <!-- 생성된 프롬프트 표시 (디버깅용) --><div class="mt-4 p-3 bg-gray-50 rounded-lg text-sm text-gray-600 border border-gray-200">
+                <p class="font-semibold mb-1">사용된 마스터 프롬프트:</p>
+                <code id="display-prompt" class="break-words"></code>
+            </div>
+            <div id="error-message" class="hidden mt-4 p-3 bg-red-100 text-red-700 rounded-lg font-medium"></div>
+        </div>
+    </div>
+
+    <script>
+        // =======================================================
+        // 1. 프롬프트 마스터 데이터 (지브리 캐리커처 스타일 반영)
+        // =======================================================
+        const PROMPT_CONFIG = {
+            // 지브리 캐리커처 스타일을 반영한 공통 프롬프트
+            // 'charming portrait' 대신 'full body shot'을 추가하여 전신 이미지를 유도
+            // 'super deformed', 'chibi style', 'large head small body' 키워드 추가
+            COMMON_PROMPT: "Studio Ghibli style caricature, super deformed, chibi style, large head small body, hand-drawn animation, warm pastel color palette, exaggerated features, playful expression, cute and endearing, dynamic pose, simple background, ethereal atmosphere, cinematic lighting, masterpiece, best quality, full body shot, full character design, soft focus, dreamy look, looking directly at the viewer.",
+            
+            // 성별에 따른 외모 특징 키워드 (동양적 스타일 반영)
+            GENDER_PROMPTS: {
+                male: "cute and youthful East Asian man, soft facial features, charming smile, neat hairstyle, trendy fashion.",
+                female: "adorable and youthful East Asian woman, cute features, gentle eyes, trendy hairstyle, vibrant color scheme, glowing skin.",
+                // 외계인 외모를 위한 새로운 프롬프트 추가
+                alien: "otherworldly, unique anatomy, glowing neon skin, stylized extraterrestrial being, playful and exaggerated alien features, cosmic background, high-tech fashion elements.",
+            },
+            
+            // MBTI 유형별 핵심 성격, 분위기, 스타일 키워드 (기존 유지)
+            MBTI_TRAITS: {
+                ISTJ: "diligent, responsible, conservative, neat and professional appearance, logical gaze.",
+                ISFJ: "warm-hearted, supportive, calm, gentle smile, classic and comforting fashion, soft lighting.",
+                INFJ: "mysterious, insightful, visionary, soulful eyes, elegant and flowing garments, ethereal atmosphere.",
+                INTJ: "strategic, independent, serious, piercing gaze, minimalist and sleek fashion, strong shadows, intellectual.",
+                ISTP: "practical, calm, action-oriented, comfortable workwear, focused on observation, slightly rugged.",
+                ISFP: "artistic, gentle, free-spirited, bohemian or vintage style, melancholic expression, natural light.",
+                INFP: "imaginative, poetic, deeply emotional, dreamy expression, nature setting, soft pastel colors.",
+                INTP: "intellectual, curious, abstract thinker, wearing glasses, comfortable hoodie, deep in thought, academic aesthetic.",
+                ESTP: "energetic, bold, charming, flashy and stylish outfit, dynamic pose, smiling confidently, sharp dresser.",
+                ESFP: "lively, spontaneous, center of attention, vibrant colors, fashionable and fun outfit, expressive face.",
+                ENFP: "enthusiastic, creative, friendly, whimsical and colorful clothing, bright and warm lighting, welcoming expression.",
+                ENTP: "debater, witty, challenging, smart casual look, slight smirk, brainstorming posture, innovator.",
+                ESTJ: "organized, commanding, traditional, powerful suit, confident and direct gaze, formal background.",
+                ESFJ: "social, caring, popular, fashionable and approachable look, warm and inviting, surrounded by friendly elements.",
+                ENFJ: "carismatic, inspiring, thoughtful leader, professional yet empathetic look, motivational expression, strong presence.",
+                ENTJ: "bold leader, decisive, ambitious, high-fashion power suit, sharp and intense gaze, modern and luxurious setting.",
+            }
+        };
+
+        // =======================================================
+        // 2. 프롬프트 생성 함수 (나이 입력 반영)
+        // =======================================================
+        function createMBTIPrompt(mbtiType, gender, age) {
+            const { COMMON_PROMPT, GENDER_PROMPTS, MBTI_TRAITS } = PROMPT_CONFIG;
+            
+            const formattedMbti = mbtiType.toUpperCase();
+            const formattedGender = gender.toLowerCase();
+
+            if (!MBTI_TRAITS[formattedMbti] || !GENDER_PROMPTS[formattedGender]) {
+                return "Error: Invalid MBTI or Gender input.";
+            }
+
+            const traitKeywords = MBTI_TRAITS[formattedMbti];
+            
+            // 2. 성별 + 나이 키워드 조합
+            let genderKeywords = GENDER_PROMPTS[formattedGender];
+            if (age) {
+                // 나이 정보를 프롬프트에 추가하여 나이대별 외모를 유도
+                genderKeywords += `, age of ${age} years old`;
+            }
+
+            // 최종 프롬프트 조합: [MBTI 특징] -> [성별+나이] -> [공통 스타일]
+            const finalPrompt = `${traitKeywords}, ${genderKeywords}, ${COMMON_PROMPT}`;
+
+            return finalPrompt;
+        }
+
+        // =======================================================
+        // 3. 웹 애플리케이션 로직 및 AI API 호출
+        // =======================================================
+        const mbtiSelect = document.getElementById('mbti-select');
+        const genderMaleBtn = document.getElementById('gender-male');
+        const genderFemaleBtn = document.getElementById('gender-female');
+        const genderAlienBtn = document.getElementById('gender-alien'); // 외계인 버튼 변수 추가
+        const ageInput = document.getElementById('age-input');
+        const ageError = document.getElementById('age-error');
+        const generateButton = document.getElementById('generate-button');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const generatedImage = document.getElementById('generated-image');
+        const placeholderText = document.getElementById('placeholder-text');
+        const displayPrompt = document.getElementById('display-prompt');
+        const errorMessage = document.getElementById('error-message');
+
+        let selectedMBTI = mbtiSelect.value;
+        let selectedGender = '';
+        let selectedAge = parseInt(ageInput.value); // 초기값 설정
+
+        // 유효한 나이 범위 확인
+        function isValidAge(age) {
+            return !isNaN(age) && age >= 10 && age <= 60;
+        }
+
+        // UI 상태 업데이트 함수
+        function updateUIState() {
+            // 1. 성별 버튼 스타일 업데이트
+            [genderMaleBtn, genderFemaleBtn, genderAlienBtn].forEach(btn => { // 외계인 버튼 포함
+                const gender = btn.getAttribute('data-gender');
+                if (selectedGender === gender) {
+                    btn.classList.add('bg-sky-500', 'text-white', 'border-sky-500');
+                    btn.classList.remove('bg-gray-50', 'text-gray-600', 'border-gray-300');
+                } else {
+                    btn.classList.remove('bg-sky-500', 'text-white', 'border-sky-500');
+                    btn.classList.add('bg-gray-50', 'text-gray-600', 'border-gray-300');
+                }
+            });
+
+            // 2. 나이 유효성 검사 및 에러 표시
+            const currentAge = parseInt(ageInput.value);
+            const validAge = isValidAge(currentAge);
+            
+            if (validAge) {
+                selectedAge = currentAge;
+                ageError.classList.add('hidden');
+                ageInput.classList.remove('border-red-500');
+            } else {
+                selectedAge = null;
+                ageError.classList.remove('hidden');
+                ageInput.classList.add('border-red-500');
+            }
+
+            // 3. 생성 버튼 활성화/비활성화
+            if (selectedMBTI && selectedGender && selectedAge) {
+                generateButton.disabled = false;
+            } else {
+                generateButton.disabled = true;
+            }
+        }
+
+        // 1) MBTI 선택 이벤트 리스너
+        mbtiSelect.addEventListener('change', (e) => {
+            selectedMBTI = e.target.value;
+            updateUIState();
+        });
+
+        // 2) 성별 버튼 이벤트 리스너
+        [genderMaleBtn, genderFemaleBtn, genderAlienBtn].forEach(btn => { // 외계인 버튼 포함
+            btn.addEventListener('click', (e) => {
+                selectedGender = e.currentTarget.getAttribute('data-gender');
+                updateUIState();
+            });
+        });
+        
+        // 3) 나이 입력 이벤트 리스너
+        ageInput.addEventListener('input', updateUIState);
+
+        // 4) 이미지 생성 버튼 이벤트 리스너
+        generateButton.addEventListener('click', generateImage);
+
+        // 이미지 생성 및 API 호출 함수
+        async function generateImage() {
+            // 버튼 활성화 상태에서 호출되므로, 세 값이 모두 유효하다고 가정
+            if (!selectedMBTI || !selectedGender || !selectedAge) {
+                errorMessage.textContent = "MBTI, 성별, 나이를 모두 올바르게 선택/입력해주세요.";
+                errorMessage.classList.remove('hidden');
+                return;
+            }
+
+            // 1. UI 초기화 및 로딩 시작
+            errorMessage.classList.add('hidden');
+            placeholderText.classList.add('hidden');
+            generatedImage.classList.add('hidden');
+            loadingSpinner.classList.remove('hidden');
+            generateButton.disabled = true;
+            generateButton.textContent = '이미지 생성 중...';
+
+            const finalPrompt = createMBTIPrompt(selectedMBTI, selectedGender, selectedAge);
+            displayPrompt.textContent = finalPrompt;
+
+            const apiKey = ""; // API 키는 Canvas 환경에서 자동으로 제공됩니다.
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`;
+            const payload = { 
+                instances: [{ prompt: finalPrompt }], 
+                parameters: { "sampleCount": 1 } 
+            };
+            
+            // 2. Exponential Backoff을 사용한 API 호출
+            const maxRetries = 5;
+            let attempts = 0;
+            let response = null;
+
+            while (attempts < maxRetries) {
+                try {
+                    response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        break; // 성공하면 반복 중단
+                    } else if (response.status === 429 || response.status >= 500) {
+                        // 429 (Rate Limit) 또는 서버 오류 발생 시 재시도
+                        attempts++;
+                        if (attempts < maxRetries) {
+                            const delay = Math.pow(2, attempts) * 1000 + Math.random() * 1000;
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                        }
+                    } else {
+                        // 다른 클라이언트 오류는 재시도하지 않음
+                        throw new Error(`API Error: ${response.statusText}`);
+                    }
+                } catch (error) {
+                    if (attempts === maxRetries - 1) {
+                        throw error; // 최종적으로 실패
+                    }
+                    attempts++;
+                    const delay = Math.pow(2, attempts) * 1000 + Math.random() * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+
+            // 3. 결과 처리
+            try {
+                if (!response || !response.ok) {
+                    throw new Error("이미지 생성 API 호출에 실패했습니다. 네트워크 상태를 확인하거나 잠시 후 다시 시도해 주세요.");
+                }
+
+                const result = await response.json();
+                
+                // Base64 데이터 추출
+                const base64Data = result?.predictions?.[0]?.bytesBase64Encoded;
+
+                if (base64Data) {
+                    const imageUrl = `data:image/png;base64,${base64Data}`;
+                    generatedImage.src = imageUrl;
+                    generatedImage.classList.remove('hidden');
+                    loadingSpinner.classList.add('hidden');
+                } else {
+                    throw new Error("AI로부터 유효한 이미지 데이터를 받지 못했습니다.");
+                }
+            } catch (error) {
+                console.error("이미지 처리 중 오류 발생:", error);
+                errorMessage.textContent = `오류: ${error.message}`;
+                errorMessage.classList.remove('hidden');
+                placeholderText.classList.remove('hidden'); // 오류 시 플레이스홀더 다시 표시
+                generatedImage.classList.add('hidden');
+                loadingSpinner.classList.add('hidden');
+            } finally {
+                // 4. UI 상태 복구
+                generateButton.disabled = false;
+                generateButton.textContent = '✨ 외모 이미지 생성하기';
+            }
+        }
+
+        // 초기 UI 상태 설정
+        window.onload = () => {
+             // 페이지 로드 시 초기 나이 값을 UI 상태에 반영
+            selectedAge = isValidAge(parseInt(ageInput.value)) ? parseInt(ageInput.value) : null;
+            updateUIState();
+        };
+    </script>
+</body>
+</html>
